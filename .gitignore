@@ -1,0 +1,32 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Model artifacts (tracked via GCS)
+model/artifacts/*.pkl
+model/artifacts/*.json
+
+# Data (generated)
+data/processed/
+
+# MLflow
+mlruns/
+
+# Environment
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

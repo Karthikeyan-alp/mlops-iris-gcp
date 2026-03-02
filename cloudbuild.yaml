@@ -1,0 +1,39 @@
+# ============================================
+# Cloud Build CI/CD Pipeline
+# ============================================
+# Triggers on git push to main branch.
+# Pipeline: Install deps -> Test & Train -> Deploy to App Engine
+#
+# Manual trigger:
+#   gcloud builds submit --config=cloudbuild.yaml --project=mlops-469505
+# ============================================
+
+steps:
+  # Step 1: Install dependencies, train model, and validate accuracy
+  - name: 'python:3.9'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        pip install -r requirements.txt &&
+        python -c "
+        from run_all import step1_prepare_data, step2_train_model, step3_evaluate_model
+        train_df, test_df = step1_prepare_data()
+        model = step2_train_model(train_df)
+        metrics = step3_evaluate_model(model, test_df)
+        assert metrics['accuracy'] > 0.85, f'Accuracy too low: {metrics[\"accuracy\"]}'
+        print('  [CI] All checks passed. Accuracy:', metrics['accuracy'])
+        "
+
+  # Step 2: Deploy to App Engine
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'app'
+      - 'deploy'
+      - 'app.yaml'
+      - '--quiet'
+      - '--project'
+      - 'mlops-469505'
+
+timeout: '900s'

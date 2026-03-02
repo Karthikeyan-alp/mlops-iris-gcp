@@ -1,0 +1,9 @@
+runtime: python312
+instance_class: F2
+
+entrypoint: gunicorn --bind :$PORT --workers 2 --timeout 120 run_all:app
+
+automatic_scaling:
+  min_instances: 0
+  max_instances: 5
+  target_cpu_utilization: 0.65
